@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Registration | get-IT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-10">
+
+    <form id="registerForm" class="bg-white shadow rounded-lg p-8 w-full max-w-md space-y-5">
+        <h1 class="text-2xl font-bold text-gray-900">Create your intern profile</h1>
+
+        <div class="flex gap-3">
+            <div class="w-1/2">
+                <label class="block text-sm font-medium text-gray-700">First name</label>
+                <input type="text" name="firstName" required
+                       class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="w-1/2">
+                <label class="block text-sm font-medium text-gray-700">Last name</label>
+                <input type="text" name="lastName" required
+                       class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" name="email" required
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Phone</label>
+            <input type="text" name="phone"
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Institution</label>
+            <input type="text" name="institution" placeholder="e.g. University of Abuja"
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Preferred field</label>
+            <select name="field" id="fieldSelect"
+                    class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Select a field</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Skills (comma separated)</label>
+            <input type="text" name="skills" placeholder="e.g. React, Java, SQL"
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <p id="error" class="text-sm text-red-600 hidden"></p>
+
+        <button type="submit"
+                class="w-full bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700">
+            Register
+        </button>
+    </form>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const form = document.getElementById("registerForm");
+        const errorEl = document.getElementById("error");
+        const fieldSelect = document.getElementById("fieldSelect");
+
+        fetch(`${API_URL}/api/internships/fields`)
+            .then(res => res.json())
+            .then(fields => {
+                fields.forEach(f => {
+                    const option = document.createElement("option");
+                    option.value = f.value;
+                    option.textContent = f.label;
+                    fieldSelect.appendChild(option);
+                });
+            });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errorEl.classList.add("hidden");
+
+            const f = Object.fromEntries(new FormData(form));
+            const payload = {
+                firstName: f.firstName,
+                lastName: f.lastName,
+                email: f.email,
+                phone: f.phone,
+                institution: f.institution,
+                field: f.field || null,
+                skills: f.skills
+                    .split(",")
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0)
+                    .join(",")
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/api/interns`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.status === 409) throw new Error("This email is already registered.");
+                if (!res.ok) throw new Error("Registration failed. Check all required fields.");
+
+                const intern = await res.json();
+                localStorage.setItem("internId", intern.intID);
+                window.location.href = "internships.html";
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.classList.remove("hidden");
+            }
+        });
+    </script>
+</body>
+</html>

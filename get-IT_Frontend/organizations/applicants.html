@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicants | get-IT</title>
+    <link rel="icon" href="data:,">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <main class="max-w-4xl mx-auto px-4 py-10">
+
+        <a href="dashboard.html" class="text-sm text-indigo-600 hover:underline">&larr; Back to dashboard</a>
+
+        <h1 class="mt-3 text-2xl font-bold text-gray-900">Applicants</h1>
+        <p id="subtitle" class="text-gray-600"></p>
+
+        <p id="empty" class="mt-6 text-gray-500 hidden">No one has applied to this internship yet.</p>
+        <div id="list" class="mt-6 space-y-4"></div>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const orgId = localStorage.getItem("organizationId");
+        if (!orgId) window.location.href = "register.html";
+
+        const internshipId = new URLSearchParams(window.location.search).get("internshipId");
+        if (!internshipId) window.location.href = "dashboard.html";
+
+        const STATUSES = [
+            { value: "SUBMITTED", label: "Submitted" },
+            { value: "UNDER_REVIEW", label: "Under review" },
+            { value: "ACCEPTED", label: "Accepted" },
+            { value: "REJECTED", label: "Rejected" }
+        ];
+
+        let fieldLabels = {};
+        const list = document.getElementById("list");
+        const empty = document.getElementById("empty");
+
+        function esc(text) {
+            const div = document.createElement("div");
+            div.textContent = text == null ? "" : text;
+            return div.innerHTML;
+        }
+
+        fetch(`${API_URL}/api/internships/${internshipId}`)
+            .then(res => res.json())
+            .then(internship => {
+                document.getElementById("subtitle").textContent = internship.title;
+            });
+
+        fetch(`${API_URL}/api/internships/fields`)
+            .then(res => res.json())
+            .then(fields => {
+                fields.forEach(f => fieldLabels[f.value] = f.label);
+                loadApplicants();
+            });
+
+        function loadApplicants() {
+            fetch(`${API_URL}/api/applications/internship/${internshipId}`)
+                .then(res => res.json())
+                .then(applications => {
+                    list.innerHTML = "";
+
+                    if (applications.length === 0) {
+                        empty.classList.remove("hidden");
+                        return;
+                    }
+                    empty.classList.add("hidden");
+
+                    applications.forEach(a => {
+                        const intern = a.intern;
+
+                        const skills = (intern.skills || "")
+                            .split(",")
+                            .map(s => s.trim())
+                            .filter(s => s.length > 0)
+                            .map(s => `<span class="bg-indigo-50 text-indigo-700 text-xs px-2 py-1 rounded">${esc(s)}</span>`)
+                            .join(" ");
+
+                        const options = STATUSES
+                            .map(s => `<option value="${s.value}" ${s.value === a.status ? "selected" : ""}>${s.label}</option>`)
+                            .join("");
+
+                        const card = document.createElement("div");
+                        card.className = "bg-white shadow rounded-lg p-5";
+                        card.innerHTML = `
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">
+                                        ${esc(intern.firstName)} ${esc(intern.lastName)}
+                                    </h3>
+                                    <p class="text-sm text-gray-600">${esc(intern.email)}${intern.phone ? " • " + esc(intern.phone) : ""}</p>
+                                    <p class="text-sm text-gray-500">
+                                        ${esc(intern.institution)}${intern.field ? " • " + esc(fieldLabels[intern.field] || intern.field) : ""}
+                                    </p>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        Applied ${new Date(a.dateApplied).toLocaleDateString()}
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <label class="block text-xs font-medium text-gray-600">Status</label>
+                                    <select data-id="${a.appID}"
+                                            class="status-select mt-1 border border-gray-300 rounded-md px-3 py-2 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        ${options}
+                                    </select>
+                                    <p class="saved text-xs text-green-700 mt-1 h-4"></p>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex flex-wrap gap-2">${skills}</div>
+                            <div class="mt-4">
+                                <p class="text-xs font-medium text-gray-600">Cover letter</p>
+                                <p class="mt-1 text-sm text-gray-700 whitespace-pre-line">${esc(a.coverLetter)}</p>
+                            </div>
+                        `;
+                        list.appendChild(card);
+                    });
+                });
+        }
+
+        list.addEventListener("change", async (e) => {
+            const select = e.target.closest(".status-select");
+            if (!select) return;
+
+            const saved = select.parentElement.querySelector(".saved");
+            saved.textContent = "";
+
+            try {
+                const res = await fetch(
+                    `${API_URL}/api/applications/${select.dataset.id}/status?status=${select.value}`,
+                    { method: "PATCH" }
+                );
+                if (!res.ok) throw new Error();
+                saved.textContent = "Saved";
+                setTimeout(() => saved.textContent = "", 1500);
+            } catch {
+                saved.className = "saved text-xs text-red-600 mt-1 h-4";
+                saved.textContent = "Could not save";
+            }
+        });
+    </script>
+</body>
+</html>
