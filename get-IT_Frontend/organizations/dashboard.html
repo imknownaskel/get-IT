@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | get-IT</title>
+    <link rel="icon" href="data:,">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <main class="max-w-4xl mx-auto px-4 py-10">
+
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-gray-900">
+                Welcome, <span id="orgName"></span>
+            </h1>
+            <a href="post-internship.html"
+               class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+                + Post internship
+            </a>
+        </div>
+
+        <h2 class="mt-8 text-lg font-semibold text-gray-800">Your internships</h2>
+        <p id="empty" class="mt-3 text-gray-500 hidden">You haven't posted any internships yet.</p>
+        <div id="list" class="mt-4 space-y-4"></div>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const id = localStorage.getItem("organizationId");
+        let fieldLabels = {};
+
+        function esc(text) {
+            const div = document.createElement("div");
+            div.textContent = text == null ? "" : text;
+            return div.innerHTML;
+        }
+
+        if (!id) {
+            window.location.href = "register.html";
+        } else {
+            loadOrganization();
+
+            fetch(`${API_URL}/api/internships/fields`)
+                .then(res => res.json())
+                .then(fields => {
+                    fields.forEach(f => fieldLabels[f.value] = f.label);
+                    loadInternships();
+                });
+        }
+
+        function loadOrganization() {
+            fetch(`${API_URL}/organizations/${id}`)
+                .then(res => res.json())
+                .then(org => {
+                    document.getElementById("orgName").textContent = org.orgName;
+                });
+        }
+
+        function loadInternships() {
+            fetch(`${API_URL}/api/internships/organization/${id}`)
+                .then(res => res.json())
+                .then(internships => {
+                    const list = document.getElementById("list");
+                    const empty = document.getElementById("empty");
+                    list.innerHTML = "";
+
+                    if (internships.length === 0) {
+                        empty.classList.remove("hidden");
+                        return;
+                    }
+                    empty.classList.add("hidden");
+
+                    internships.forEach(i => {
+                        const card = document.createElement("div");
+                        card.className = "bg-white shadow rounded-lg p-5";
+
+                        const skills = (i.requiredSkills || [])
+                            .map(s => `<span class="bg-indigo-50 text-indigo-700 text-xs px-2 py-1 rounded">${esc(s)}</span>`)
+                            .join(" ");
+
+                        const status = i.open
+                            ? `<span class="text-xs font-medium text-green-700 bg-green-50 px-2 py-1 rounded">Open</span>`
+                            : `<span class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">Closed</span>`;
+
+                        const closeBtn = i.open
+                            ? `<button onclick="closeInternship(${i.internshipID})"
+                                       class="text-sm text-red-600 hover:underline">Close listing</button>`
+                            : "";
+
+                        card.innerHTML = `
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">${esc(i.title)}</h3>
+                                    <p class="text-sm text-gray-600">${esc(fieldLabels[i.field] || i.field)} • ${i.durationMonths} month(s)</p>
+                                </div>
+                                ${status}
+                            </div>
+                            <p class="mt-3 text-sm text-gray-700">${esc(i.description)}</p>
+                            <div class="mt-3 flex flex-wrap gap-2">${skills}</div>
+                            <div class="mt-4 flex items-center gap-5">
+                                <a href="applicants.html?internshipId=${i.internshipID}"
+                                   class="text-sm text-indigo-600 font-medium hover:underline">View applicants</a>
+                                ${closeBtn}
+                            </div>
+                        `;
+                        list.appendChild(card);
+                    });
+                });
+        }
+
+        function closeInternship(internshipId) {
+            fetch(`${API_URL}/api/internships/${internshipId}/close`, { method: "PATCH" })
+                .then(res => {
+                    if (res.ok) loadInternships();
+                });
+        }
+    </script>
+</body>
+</html>

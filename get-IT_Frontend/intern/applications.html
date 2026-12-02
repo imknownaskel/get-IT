@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications | get-IT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <main class="max-w-4xl mx-auto px-4 py-10">
+
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-gray-900">My applications</h1>
+            <a href="internships.html"
+               class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+                Browse internships
+            </a>
+        </div>
+
+        <p id="empty" class="mt-6 text-gray-500 hidden">You haven't applied to any internships yet.</p>
+        <div id="list" class="mt-6 space-y-4"></div>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const internId = localStorage.getItem("internId");
+        if (!internId) window.location.href = "register.html";
+
+        const list = document.getElementById("list");
+        const empty = document.getElementById("empty");
+
+        function esc(text) {
+            const div = document.createElement("div");
+            div.textContent = text == null ? "" : text;
+            return div.innerHTML;
+        }
+
+        function formatStatus(status) {
+            return status.replace(/_/g, " ").toLowerCase().replace(/^\w/, c => c.toUpperCase());
+        }
+
+        function statusClass(status) {
+            if (status === "SUBMITTED") return "bg-gray-100 text-gray-700";
+            if (status === "REJECTED") return "bg-red-50 text-red-700";
+            return "bg-green-50 text-green-700";
+        }
+
+        fetch(`${API_URL}/api/applications/intern/${internId}`)
+            .then(res => res.json())
+            .then(applications => {
+                if (applications.length === 0) {
+                    empty.classList.remove("hidden");
+                    return;
+                }
+
+                applications.forEach(a => {
+                    const card = document.createElement("div");
+                    card.className = "bg-white shadow rounded-lg p-5";
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">${esc(a.internship.title)}</h3>
+                                <p class="text-sm text-gray-600">${esc(a.internship.organization.orgName)}</p>
+                                <p class="text-sm text-gray-500">
+                                    Applied ${new Date(a.dateApplied).toLocaleDateString()}
+                                </p>
+                            </div>
+                            <span class="text-xs font-medium px-2 py-1 rounded ${statusClass(a.status)}">
+                                ${esc(formatStatus(a.status))}
+                            </span>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Registration | get-IT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-10">
+
+    <form id="registerForm" class="bg-white shadow rounded-lg p-8 w-full max-w-md space-y-5">
+        <h1 class="text-2xl font-bold text-gray-900">Register your organization</h1>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Organization name</label>
+            <input type="text" name="orgName" required
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" name="orgEmail" required
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Phone</label>
+            <input type="text" name="orgPhone"
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Address</label>
+            <input type="text" name="orgAddress" required
+                   class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <p id="error" class="text-sm text-red-600 hidden"></p>
+
+        <button type="submit"
+                class="w-full bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700">
+            Register
+        </button>
+    </form>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const form = document.getElementById("registerForm");
+        const errorEl = document.getElementById("error");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errorEl.classList.add("hidden");
+
+            const data = Object.fromEntries(new FormData(form));
+
+            try {
+                const res = await fetch(`${API_URL}/organizations/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                if (!res.ok) throw new Error("Registration failed. Check that the email isn't already used.");
+
+                const organization = await res.json();
+                localStorage.setItem("organizationId", organization.orgID);
+                window.location.href = "dashboard.html";
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.classList.remove("hidden");
+            }
+        });
+    </script>
+</body>
+</html>
