@@ -1,4 +1,4 @@
-package org.example;
+package org.example.internModel;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

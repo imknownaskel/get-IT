@@ -1,4 +1,4 @@
-package org.example;
+package org.example.internModel;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

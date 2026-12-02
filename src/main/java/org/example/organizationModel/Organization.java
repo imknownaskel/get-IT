@@ -1,4 +1,4 @@
-package org.example;
+package org.example.organizationModel;
 
 import jakarta.persistence.*;
 

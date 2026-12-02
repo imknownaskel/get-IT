@@ -1,5 +1,9 @@
-package org.example;
+package org.example.applicationModel;
 
+import org.example.internshipModel.Internship;
+import org.example.internshipModel.InternshipRepo;
+import org.example.internModel.Intern;
+import org.example.internModel.InternRepo;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;

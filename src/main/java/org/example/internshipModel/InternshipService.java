@@ -1,5 +1,7 @@
-package org.example;
+package org.example.internshipModel;
 
+import org.example.organizationModel.Organization;
+import org.example.organizationModel.OrganizationRepo;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,7 +23,7 @@ public class InternshipService {
 
     public Internship create(Long orgID, Internship data) {
         if (data.getTitle() == null || data.getTitle().isBlank()
-                || data.getField() == null || data.getField().isBlank()
+                || data.getField() == null
                 || data.getDurationMonths() < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "title, field and durationMonths (at least 1) are required");
@@ -32,7 +34,7 @@ public class InternshipService {
 
         Internship internship = new Internship(org);
         internship.setTitle(data.getTitle().trim());
-        internship.setField(data.getField().trim());
+        internship.setField(data.getField());
         internship.setDurationMonths(data.getDurationMonths());
         internship.setRequiredSkills(data.getRequiredSkills());
         internship.setDescription(data.getDescription());
@@ -55,11 +57,11 @@ public class InternshipService {
     }
 
     // every filter is optional; a filter is only applied if a value was given
-    public List<Internship> search(String field, Integer maxDuration, String location, String skills) {
+    public List<Internship> search(InternshipField field, Integer maxDuration, String location, String skills) {
         List<Internship> results = new ArrayList<>();
 
         for (Internship i : internshipRepo.findByOpenTrue()) {
-            if (!isBlank(field) && !contains(i.getField(), field)) {
+            if (field != null && i.getField() != field) {
                 continue;
             }
             if (maxDuration != null && i.getDurationMonths() > maxDuration) {

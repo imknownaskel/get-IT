@@ -1,6 +1,7 @@
-package org.example;
+package org.example.internshipModel;
 
 import jakarta.persistence.*;
+import org.example.organizationModel.Organization;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +22,9 @@ public class Internship {
     @Column(nullable = false, length = 150)
     private String title;
 
-    @Column(nullable = false, length = 80)
-    private String field;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 50)
+    private InternshipField field;
 
     @Column(name = "duration_months", nullable = false)
     private int durationMonths;
@@ -62,47 +64,57 @@ public class Internship {
         this.title = title;
     }
 
-    public String getField() {
+    public InternshipField getField() {
         return field;
     }
 
-    public void setField(String field) {
+    public void setField(InternshipField field) {
+
         this.field = field;
     }
 
     public int getDurationMonths() {
+
         return durationMonths;
     }
 
     public void setDurationMonths(int durationMonths) {
+
         this.durationMonths = durationMonths;
     }
 
     public List<String> getRequiredSkills() {
+
         return requiredSkills;
     }
 
     public void setRequiredSkills(List<String> requiredSkills) {
+
         this.requiredSkills = requiredSkills;
     }
 
     public void addRequiredSkill(String skill) {
+
         this.requiredSkills.add(skill);
     }
 
     public String getDescription() {
+
         return description;
     }
 
     public void setDescription(String description) {
+
         this.description = description;
     }
 
     public boolean isOpen() {
+
         return open;
     }
 
     public void setOpen(boolean open) {
+
         this.open = open;
     }
 }

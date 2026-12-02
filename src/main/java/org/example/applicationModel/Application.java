@@ -1,6 +1,8 @@
-package org.example;
+package org.example.applicationModel;
 
 import jakarta.persistence.*;
+import org.example.internshipModel.Internship;
+import org.example.internModel.Intern;
 
 import java.time.LocalDateTime;
 

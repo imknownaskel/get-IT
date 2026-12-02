@@ -1,4 +1,4 @@
-package org.example;
+package org.example.organizationModel;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,6 +24,15 @@ public class OrganizationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
         }
         return organizationRepo.save(org);
+    }
+
+    public Organization save(Organization organization) {
+        return organizationRepo.save(organization);
+    }
+
+    public Organization getById(Long id) {
+        return organizationRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Organization not found"));
     }
 
     public List<Organization> getAll() {

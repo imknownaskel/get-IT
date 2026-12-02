@@ -1,6 +1,7 @@
-package org.example;
+package org.example.internModel;
 
 import jakarta.persistence.*;
+import org.example.internshipModel.InternshipField;
 
 @Entity
 @Table(name = "interns")
@@ -25,8 +26,9 @@ public class Intern {
     @Column(length = 150)
     private String institution;
 
-    @Column(length = 80)
-    private String field;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
+    private InternshipField field;
 
     // comma-separated, e.g. "React,Java,SQL"
     @Column(length = 500)
@@ -79,11 +81,11 @@ public class Intern {
         this.institution = institution;
     }
 
-    public String getField() {
+    public InternshipField getField() {
         return field;
     }
 
-    public void setField(String field) {
+    public void setField(InternshipField field) {
         this.field = field;
     }
 
